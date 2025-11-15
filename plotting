@@ -1,0 +1,57 @@
+# Import the Plots package
+# If you don't have it, run: import Pkg; Pkg.add("Plots")
+using Plots
+
+# 1. Define the dimensionless time array
+τ = 0:0.02:10 # Creates a range from 0 to 10 with a step of 0.02
+
+# 2. Define the three functions
+# Case 1: Underdamped (ζ = 0.5)
+ζ_under = 0.5
+w1_factor = sqrt(1 - ζ_under^2) # sqrt(3)/2
+coeff_under = ζ_under / w1_factor     # 1/sqrt(3)
+y_under(t) = exp(-ζ_under * t) * (cos(w1_factor * t) + coeff_under * sin(w1_factor * t))
+
+# Case 2: Critically Damped (ζ = 1)
+ζ_crit = 1
+y_critical(t) = (1 + ζ_crit * t) * exp(-ζ_crit * t)
+
+# Case 3: Overdamped (ζ = 2)
+ζ_over = 2
+w2_factor = sqrt(ζ_over^2 - 1) # sqrt(3)
+coeff_over = ζ_over / w2_factor      # 2/sqrt(3)
+# Note: Julia has sinh and cosh built-in
+y_over(t) = exp(-ζ_over * t) * (cosh(w2_factor * t) + coeff_over * sinh(w2_factor * t))
+
+# 3. Create the plot
+# We "broadcast" the functions over the time array τ using the dot notation (e.g., y_under.(τ))
+
+plot(τ, y_under.(τ),
+    label = "Underdamped (ζ = 0.5)",
+    linewidth = 2)
+
+plot!(τ, y_critical.(τ),
+    label = "Critically Damped (ζ = 1)",
+    linewidth = 2)
+
+plot!(τ, y_over.(τ),
+    label = "Overdamped (ζ = 2)",
+    linewidth = 2,
+    
+    # Add other plot attributes to the last call
+    title = "Damped Oscillator Response to Initial Displacement",
+    xlabel = "ω₀t (Dimensionless Time τ)",
+    ylabel = "x(t) / x₀",
+    legend = :topright, # Position the legend
+    grid = true,
+    gridstyle = :dash,
+    gridalpha = 0.5,
+    xlims = (0, 10),
+    ylims = (-0.4, 1.2)
+)
+
+# Add a horizontal line at y=0
+hline!([0], color=:black, linestyle=:solid, linewidth=0.5, label=nothing)
+
+# 4. Save the plot (optional)
+# savefig("damped_oscillator_plot.png")
